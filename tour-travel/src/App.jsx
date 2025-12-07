@@ -1,28 +1,31 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-import Home from "./pages/Home";
-import Destinations from "./pages/Destinations";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
+import { useEffect, useState } from "react";
+import { fetchTours } from "../api";
+import CustomerForm from "../components/CustomerForm";
+import BookingForm from "../components/BookingForm";
+import TourList from "../components/TourList";
 
-function App() {
+function Destinations() {
+  const [customerId, setCustomerId] = useState(null);
+  const [tours, setTours] = useState([]);
+
+  useEffect(() => {
+    fetchTours().then(setTours);
+  }, []);
+
   return (
-    <BrowserRouter>
-    
-      <nav>
-        <Link to="/">Home</Link> | 
-        <Link to="/destinations">Destinations</Link> | 
-        <Link to="/about">About</Link> | 
-        <Link to="/contact">Contact</Link>
-      </nav>
+    <div>
+      <h1>Destinations</h1>
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/destinations" element={<Destinations />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-      </Routes>
-    </BrowserRouter>
+      {/* Customer Registration */}
+      {!customerId && <CustomerForm onRegistered={setCustomerId} />}
+
+      {/* Booking Form */}
+      {customerId && <BookingForm customerId={customerId} tours={tours} />}
+
+      {/* List All Tours */}
+      <TourList />
+    </div>
   );
 }
 
-export default App;
+export default Destinations;
